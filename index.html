@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Galería</title>
+<style>
+:root{--amp:1;--cap:28px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+
+#stage{position:fixed;inset:0;cursor:pointer;user-select:none;-webkit-user-select:none;background:radial-gradient(circle at 50% 40%,#2a2a3a,#0b0b10)}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;pointer-events:none;overflow:hidden}
+.slide.active{opacity:1}
+.slide .bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(26px) brightness(.45)}
+.slide .fg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.slide img{max-width:100%;max-height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
+.caption{position:absolute;left:0;right:0;bottom:0;padding:56px 22px calc(28px + env(safe-area-inset-bottom));text-align:center;font-size:var(--cap);font-weight:600;line-height:1.25;white-space:pre-wrap;background:linear-gradient(transparent,rgba(0,0,0,.72));text-shadow:0 2px 8px rgba(0,0,0,.8)}
+
+body[data-motion="sway"] .slide.active img{animation:sway 3.2s ease-in-out infinite}
+body[data-motion="shake"] .slide.active img{animation:shake .5s linear infinite}
+@keyframes sway{
+  0%,100%{transform:rotate(calc(-2deg*var(--amp))) translateX(calc(-8px*var(--amp)))}
+  50%{transform:rotate(calc(2deg*var(--amp))) translateX(calc(8px*var(--amp)))}
+}
+@keyframes shake{
+  0%{transform:translate(0,0) rotate(0)}
+  12%{transform:translate(calc(-3px*var(--amp)),calc(2px*var(--amp))) rotate(calc(-.6deg*var(--amp)))}
+  25%{transform:translate(calc(3px*var(--amp)),calc(-2px*var(--amp))) rotate(calc(.5deg*var(--amp)))}
+  37%{transform:translate(calc(-2px*var(--amp)),calc(-3px*var(--amp))) rotate(calc(.4deg*var(--amp)))}
+  50%{transform:translate(calc(2px*var(--amp)),calc(3px*var(--amp))) rotate(calc(-.5deg*var(--amp)))}
+  62%{transform:translate(calc(-3px*var(--amp)),calc(1px*var(--amp))) rotate(calc(.6deg*var(--amp)))}
+  75%{transform:translate(calc(3px*var(--amp)),calc(2px*var(--amp))) rotate(calc(-.4deg*var(--amp)))}
+  87%{transform:translate(calc(-1px*var(--amp)),calc(-3px*var(--amp))) rotate(calc(.3deg*var(--amp)))}
+  100%{transform:translate(0,0) rotate(0)}
+}
+
+#bar{position:absolute;top:0;left:0;height:3px;width:0;background:rgba(255,255,255,.85);z-index:5}
+@keyframes fill{from{width:0}to{width:100%}}
+#hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:19px;line-height:1.5;opacity:.85;z-index:1;pointer-events:none}
+#count{position:fixed;left:14px;top:14px;font-size:13px;opacity:.6;z-index:20;pointer-events:none;text-shadow:0 1px 4px #000}
+
+#tools{position:fixed;top:10px;right:10px;display:flex;gap:8px;z-index:20}
+#tools button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:18px;cursor:pointer;backdrop-filter:blur(6px);opacity:.75;transition:opacity .2s}
+#tools button:hover{opacity:1}
+
+#panel{position:fixed;top:0;right:0;height:100%;width:min(380px,100vw);background:rgba(18,18,26,.97);z-index:30;transform:translateX(102%);transition:transform .3s ease;overflow-y:auto;padding:16px 16px 40px;box-shadow:-8px 0 30px rgba(0,0,0,.5)}
+#panel.open{transform:none}
+#panel h2{margin:0;font-size:18px}
+.phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.b{display:inline-block;padding:9px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:14px;cursor:pointer;font-family:inherit}
+.b:hover{background:rgba(255,255,255,.16)}
+.field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;font-size:14px}
+.field input[type=number]{width:80px;padding:7px;border-radius:8px;border:1px solid #444;background:#222;color:#fff}
+.field select{padding:7px;border-radius:8px;border:1px solid #444;background:#222;color:#fff}
+.field input[type=range]{flex:1;max-width:190px}
+.note{font-size:12.5px;opacity:.6;margin:12px 0;line-height:1.45}
+
+#intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}
+#intro .card{width:min(460px,100%);max-height:100%;overflow:auto;background:#1b1b27;border-radius:18px;padding:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.1)}
+#introImg{max-width:100%;max-height:40vh;border-radius:12px;margin-bottom:14px;object-fit:contain}
+#introTitle{margin:6px 0 8px;font-size:26px}
+#introMsg{margin:0 0 18px;font-size:16px;line-height:1.4;opacity:.9;white-space:pre-wrap}
+#introClose{padding:12px 30px;font-size:16px;border-radius:12px;border:0;color:#fff;background:#5b6cff;cursor:pointer}
+</style>
+</head>
+<body data-motion="sway">
+
+<div id="stage">
+  <div id="bar"></div>
+  <div id="hint" hidden></div>
+</div>
+<div id="count"></div>
+
+<div id="tools">
+  <button id="btnMute" title="Sonido">🔊</button>
+  <button id="btnFull" title="Pantalla completa">⛶</button>
+  <button id="btnPanel" title="Ajustes">⚙</button>
+</div>
+
+<aside id="panel">
+  <div class="phead"><h2>Ajustes</h2><button class="b" id="btnClosePanel">✕ Cerrar</button></div>
+  <div class="field"><label><input type="checkbox" id="cfgAuto"> Avance automático</label></div>
+  <div class="field"><span>Segundos por imagen</span><input type="number" id="cfgSec" min="1" step="0.5"></div>
+  <div class="field"><span>Movimiento</span>
+    <select id="cfgMotion"><option value="sway">Balanceo</option><option value="shake">Temblor</option><option value="none">Ninguno</option></select></div>
+  <div class="field"><span>Intensidad</span><input type="range" id="cfgAmp" min="0.2" max="3" step="0.1"></div>
+  <div class="field"><span>Tamaño del texto</span><input type="range" id="cfgCap" min="14" max="64" step="1"></div>
+  <div class="field"><span>Volumen</span><input type="range" id="cfgVol" min="0" max="1" step="0.05"></div>
+  <button class="b" id="btnReset">Reestablecer valores</button>
+  <p class="note"></p>
+</aside>
+
+<div id="intro" hidden>
+  <div class="card">
+    <img id="introImg" alt="" hidden>
+    <h1 id="introTitle"></h1>
+    <p id="introMsg"></p>
+    <button id="introClose"></button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), bar = $('bar'), hint = $('hint');
+  const C = window.GALERIA_CONFIG || {};
+
+  /* ---------- Utilidades ---------- */
+  const url = p => String(p).split('/').map(encodeURIComponent).join('/');
+  const MOTION = { balanceo: 'sway', temblor: 'shake', ninguno: 'none', sway: 'sway', shake: 'shake', none: 'none' };
+
+  /* ---------- Ajustes (config.js + preferencias del navegador) ---------- */
+  const base = Object.assign({ segundos: 5, automatico: true, movimiento: 'balanceo', intensidad: 1, tamanoTexto: 28, volumen: 0.7 }, C.ajustes || {});
+  base.movimiento = MOTION[base.movimiento] || 'sway';
+  const KEY = 'galeria-ajustes';
+  let cfg = Object.assign({}, base);
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const saveCfg = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
+
+  /* ---------- Datos ---------- */
+  const slides = (C.imagenes || []).map(i => typeof i === 'string' ? { archivo: i } : i).filter(i => i && i.archivo);
+  const tracks = (C.musica || []).map(m => typeof m === 'string' ? m : m && m.archivo).filter(Boolean);
+  const intro = C.intro || {};
+  let cur = 0, timer = null, introOpen = false, tIdx = 0, musicStarted = false;
+
+  /* ---------- Escenario ---------- */
+  function buildStage() {
+    slides.forEach(s => {
+      const u = url(s.archivo);
+      const d = document.createElement('div');
+      d.className = 'slide';
+      d.innerHTML = '<div class="bg"></div><div class="fg"><img alt=""></div><div class="caption"></div>';
+      d.querySelector('.bg').style.backgroundImage = 'url("' + u + '")';
+      const img = d.querySelector('img'); img.src = u;
+      img.onerror = () => { img.style.display = 'none'; console.warn('No se encontró la imagen:', s.archivo); };
+      const c = d.querySelector('.caption');
+      c.textContent = s.texto || ''; c.hidden = !s.texto;
+      stage.insertBefore(d, bar);
+    });
+    if (!slides.length) {
+      hint.hidden = false;
+      hint.innerHTML = 'No hay imágenes todavía.<br>Copia tus fotos en la carpeta <b>imagenes</b> y ejecuta <b>actualizar</b> (mira LEEME.txt).';
+    }
+  }
+  const secFor = i => (slides[i] && Number(slides[i].segundos)) || cfg.segundos;
+  function restartBar() {
+    bar.style.animation = 'none'; void bar.offsetWidth;
+    if (cfg.automatico && slides.length > 1 && !introOpen) bar.style.animation = 'fill ' + secFor(cur) + 's linear forwards';
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (cfg.automatico && slides.length > 1 && !introOpen)
+      timer = setTimeout(() => show(cur + 1), secFor(cur) * 1000);
+  }
+  function show(i) {
+    const n = slides.length;
+    cur = n ? ((i % n) + n) % n : 0;
+    stage.querySelectorAll('.slide').forEach((el, k) => el.classList.toggle('active', k === cur));
+    $('count').textContent = n ? (cur + 1) + ' / ' + n : '';
+    restartBar(); schedule();
+  }
+  stage.addEventListener('click', () => { startMusic(); if (slides.length) show(cur + 1); });
+  addEventListener('keydown', e => {
+    if (introOpen || /input|select/i.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); startMusic(); show(cur + 1); }
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+
+  /* ---------- Música: lista en orden y en bucle ---------- */
+  const audio = new Audio(); audio.preload = 'auto';
+  let errCount = 0;
+  function playTrack(i) {
+    if (!tracks.length) return;
+    tIdx = ((i % tracks.length) + tracks.length) % tracks.length;
+    audio.src = url(tracks[tIdx]);
+    audio.play().catch(() => {});
+  }
+  audio.addEventListener('ended', () => { errCount = 0; playTrack(tIdx + 1); });          // tras la última, vuelve a la primera
+  audio.addEventListener('error', () => { console.warn('No se pudo reproducir:', tracks[tIdx]); if (++errCount <= tracks.length && tracks.length > 1) playTrack(tIdx + 1); });
+  function startMusic() {
+    if (!tracks.length) return;
+    if (!musicStarted) { musicStarted = true; playTrack(0); }
+    else if (audio.paused && !muted) audio.play().catch(() => {});
+  }
+  let muted = false;
+  $('btnMute').onclick = e => { e.stopPropagation(); muted = !muted; audio.muted = muted; $('btnMute').textContent = muted ? '🔇' : '🔊'; if (!muted) startMusic(); };
+
+  /* ---------- Ajustes UI ---------- */
+  function applyCfg() {
+    document.body.dataset.motion = cfg.movimiento;
+    document.documentElement.style.setProperty('--amp', cfg.intensidad);
+    document.documentElement.style.setProperty('--cap', cfg.tamanoTexto + 'px');
+    audio.volume = Math.min(1, Math.max(0, cfg.volumen));
+  }
+  function syncInputs() {
+    $('cfgAuto').checked = cfg.automatico; $('cfgSec').value = cfg.segundos; $('cfgMotion').value = cfg.movimiento;
+    $('cfgAmp').value = cfg.intensidad; $('cfgCap').value = cfg.tamanoTexto; $('cfgVol').value = cfg.volumen;
+  }
+  $('cfgAuto').onchange = e => { cfg.automatico = e.target.checked; saveCfg(); restartBar(); schedule(); };
+  $('cfgSec').onchange = e => { cfg.segundos = Math.max(1, parseFloat(e.target.value) || 5); e.target.value = cfg.segundos; saveCfg(); restartBar(); schedule(); };
+  $('cfgMotion').onchange = e => { cfg.movimiento = e.target.value; saveCfg(); applyCfg(); };
+  $('cfgAmp').oninput = e => { cfg.intensidad = +e.target.value; saveCfg(); applyCfg(); };
+  $('cfgCap').oninput = e => { cfg.tamanoTexto = +e.target.value; saveCfg(); applyCfg(); };
+  $('cfgVol').oninput = e => { cfg.volumen = +e.target.value; saveCfg(); applyCfg(); };
+  $('btnReset').onclick = () => { cfg = Object.assign({}, base); try { localStorage.removeItem(KEY); } catch (e) {} syncInputs(); applyCfg(); restartBar(); schedule(); };
+  $('btnPanel').onclick = e => { e.stopPropagation(); $('panel').classList.toggle('open'); };
+  $('btnClosePanel').onclick = () => $('panel').classList.remove('open');
+  $('btnFull').onclick = e => {
+    e.stopPropagation();
+    const el = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+  };
+
+  /* ---------- Ventana inicial (definida en config.js) ---------- */
+  function setupIntro() {
+    if (intro.mostrar === false) return;
+    introOpen = true; $('intro').hidden = false;
+    if (intro.imagen) { $('introImg').src = url(intro.imagen); $('introImg').hidden = false; $('introImg').onerror = () => { $('introImg').hidden = true; }; }
+    $('introTitle').textContent = intro.titulo || '';
+    $('introTitle').hidden = !intro.titulo;
+    $('introMsg').textContent = intro.mensaje || '';
+    $('introMsg').hidden = !intro.mensaje;
+    $('introClose').textContent = intro.boton || 'Cerrar';
+    $('introClose').onclick = () => {
+      introOpen = false; $('intro').hidden = true;
+      startMusic(); restartBar(); schedule();
+    };
+  }
+
+  /* ---------- Inicio ---------- */
+  applyCfg(); syncInputs(); buildStage(); setupIntro(); show(0);
+})();
+</script>
+</body>
+</html>

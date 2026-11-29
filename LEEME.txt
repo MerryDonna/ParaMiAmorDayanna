@@ -1,0 +1,69 @@
+GALERIA LOCAL
+=============
+
+CONTENIDO DE LA CARPETA
+  index.html          La pagina. Abrela con doble clic (no la edites).
+  config.js           Textos, segundos, movimiento, ventana inicial. Se edita con el Bloc de notas.
+  generar.py          Lee las carpetas y actualiza config.js.
+  actualizar.bat      Doble clic en Windows para ejecutar generar.py.
+  actualizar.command  Doble clic en Mac para ejecutar generar.py.
+  imagenes/           Pon aqui tus fotos (jpg, png, gif, webp...).
+  musica/             Pon aqui tus canciones (mp3, m4a, wav, ogg...).
+  intro/              Pon aqui la imagen de la ventana inicial.
+
+PASOS
+  1. Copia tus fotos a "imagenes", tus canciones a "musica" y (opcional) una imagen a "intro".
+  2. Doble clic en actualizar.bat (Windows) / actualizar.command (Mac).
+     En Linux:  python3 generar.py
+  3. Abre config.js con el Bloc de notas y escribe el texto de cada imagen
+     en la linea  "texto": "".
+  4. Abre index.html con doble clic.
+
+ORDEN
+  Las imagenes y canciones se ordenan por nombre (1.jpg, 2.jpg, 10.jpg...).
+  Para controlar el orden, nombralas 01-..., 02-..., 03-...
+  Tambien puedes reordenar a mano las lineas dentro de config.js.
+
+SI AGREGAS O QUITAS ARCHIVOS MAS ADELANTE
+  Vuelve a ejecutar actualizar. Los textos que ya escribiste se conservan.
+
+SI NO TIENES PYTHON
+  Edita config.js a mano. Cada imagen es un bloque asi:
+      { "archivo": "imagenes/foto1.jpg", "texto": "Mi texto" },
+  y cada cancion una linea:   "musica/cancion1.mp3",
+  (separadas por comas, la ultima sin coma).
+
+EJEMPLO DE config.js
+  "ajustes": {
+    "segundos": 5,                 segundos por imagen
+    "automatico": true,            false = solo avanza con clic/toque
+    "movimiento": "balanceo",      "balanceo", "temblor" o "ninguno"
+    "intensidad": 1,               0.2 (suave) a 3 (fuerte)
+    "tamanoTexto": 28,
+    "volumen": 0.7                 0 a 1
+  },
+  "intro": {
+    "mostrar": true,               false = no mostrar la ventana inicial
+    "imagen": "intro/portada.jpg",
+    "titulo": "Bienvenido",
+    "mensaje": "Texto libre\ncon varias lineas",
+    "boton": "Cerrar"
+  },
+  "imagenes": [
+    { "archivo": "imagenes/1.jpg", "texto": "Primera foto" },
+    { "archivo": "imagenes/2.jpg", "texto": "Esta dura mas", "segundos": 10 }
+  ]
+
+  - "segundos" dentro de una imagen es opcional y solo afecta a esa imagen.
+  - Usa \n dentro de un texto para saltar de linea.
+  - Respeta las comillas y las comas; si algo falla, la pagina no mostrara nada.
+
+NOTAS
+  - Todo funciona sin internet.
+  - La musica empieza al cerrar la ventana inicial (los navegadores exigen un toque
+    del usuario antes de reproducir sonido). Si desactivas la ventana inicial,
+    empieza con el primer clic en la pantalla.
+  - Las canciones suenan en orden y al terminar la ultima vuelve a sonar la primera.
+  - Los botones de la esquina (sonido, pantalla completa, ajustes) no tapan el avance:
+    tocar en cualquier otra parte pasa a la siguiente imagen.
+  - Si mueves la carpeta, muevela completa (index.html y las subcarpetas juntas).
